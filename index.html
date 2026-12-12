@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,20 +13,12 @@
 
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
                         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
                         mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        claude: {
-                            50: '#fdf6f3',
-                            100: '#fbeae3',
-                            500: '#d97757',
-                            600: '#c66140',
-                            700: '#a84d30',
-                        }
                     }
                 }
             }
@@ -34,44 +26,77 @@
     </script>
 
     <style>
+        /* Dinamik Vurgu Rengi Değişkenleri (Varsayılan: Claude Terracotta) */
+        :root {
+            --accent: #d97757;
+            --accent-hover: #c66140;
+            --accent-soft: rgba(217, 119, 87, 0.14);
+            --accent-border: rgba(217, 119, 87, 0.35);
+            --accent-text: #f09575;
+        }
+
+        html:not(.dark) {
+            --accent-text: var(--accent-hover);
+        }
+
+        .bg-accent { background-color: var(--accent); }
+        .hover\:bg-accent-hover:hover { background-color: var(--accent-hover); }
+        .bg-accent-soft { background-color: var(--accent-soft); }
+        .border-accent { border-color: var(--accent); }
+        .border-accent-soft { border-color: var(--accent-border); }
+        .text-accent { color: var(--accent-text); }
+        .ring-accent { --tw-ring-color: var(--accent-soft); }
+        .accent-checkbox { accent-color: var(--accent); }
+
+        /* Özel Kaydırma Çubuğu */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+
+        /* Hatalı Şifre Titreme Animasyonu */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake { animation: shake 0.35s ease-in-out; }
     </style>
 </head>
-<body class="bg-[#F8FAFC] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+<body class="bg-slate-50 dark:bg-[#0B0F17] text-slate-800 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-200">
 
     <!-- Bildirim (Toast) Alanı -->
     <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <!-- EKİP KİLİT EKRANI (PIN: 31695231) -->
-    <div id="lock-screen" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-white border border-slate-200 rounded-2xl p-7 sm:p-8 max-w-md w-full shadow-2xl">
-            <div class="w-12 h-12 rounded-xl bg-claude-50 border border-claude-100 flex items-center justify-center text-claude-600 mb-5">
+    <!-- ===================================================================== -->
+    <!-- EKİP PIN KİLİT EKRANI (Varsayılan PIN: 31695231)                      -->
+    <!-- ===================================================================== -->
+    <div id="lock-screen" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div id="lock-card" class="bg-white dark:bg-[#131926] border border-slate-200 dark:border-slate-800 rounded-2xl p-7 sm:p-8 max-w-md w-full shadow-2xl">
+            <div class="w-12 h-12 rounded-xl bg-accent-soft border border-accent-soft flex items-center justify-center text-accent mb-5">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
             </div>
-            <h2 class="text-xl font-bold text-slate-900 tracking-tight mb-1">Ekip Prompt & Proje Havuzu</h2>
-            <p class="text-sm text-slate-500 mb-6 leading-relaxed">
-                Ortak çalışma alanına girmek için ekip PIN şifresini ve kartlarda görünecek adınızı girin.
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight mb-1">Ekip Prompt & Proje Havuzu</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
+                Ortak çalışma alanına erişmek için kartlarda görünecek adınızı ve ekip PIN şifresini girin.
             </p>
             <form id="unlock-form" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">Adınız / Takma Adınız</label>
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Adınız / Takma Adınız</label>
                     <input type="text" id="unlock-name-input" required placeholder="Örn: Kerem"
-                        class="w-full bg-slate-50 border border-slate-300 focus:border-claude-500 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none transition">
+                        class="w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-300 dark:border-slate-700 focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">Ekip Erişim PIN Şifresi</label>
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Ekip Erişim PIN Şifresi</label>
                     <div class="relative">
                         <input type="password" id="unlock-pin-input" required placeholder="••••••••" autocomplete="off"
-                            class="w-full bg-slate-50 border border-slate-300 focus:border-claude-500 focus:bg-white rounded-xl px-4 py-2.5 text-center text-base tracking-widest font-semibold text-slate-900 outline-none transition">
-                        <button type="button" onclick="togglePinVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1" title="Göster/Gizle">
+                            class="w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-300 dark:border-slate-700 focus:border-accent rounded-xl px-4 py-2.5 text-center text-base tracking-widest font-semibold text-slate-900 dark:text-white outline-none transition">
+                        <button type="button" onclick="togglePinVisibility('unlock-pin-input')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1" title="Göster / Gizle">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                         </button>
                     </div>
                 </div>
-                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-3 rounded-xl transition shadow-sm flex items-center justify-center gap-2">
+                <button type="submit" class="w-full bg-accent hover:bg-accent-hover text-white font-medium py-3 rounded-xl transition shadow-sm flex items-center justify-center gap-2">
                     <span>Havuza Giriş Yap</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                 </button>
@@ -79,114 +104,134 @@
         </div>
     </div>
 
-    <!-- ÜST BAR (HEADER) -->
-    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <!-- ===================================================================== -->
+    <!-- ÜST MENÜ ÇUBUĞU (HEADER)                                              -->
+    <!-- ===================================================================== -->
+    <header class="bg-white/85 dark:bg-[#111622]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 sticky top-0 z-30 transition-colors">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <!-- Sol: Logo & Canlı Durum -->
+            <!-- Sol: Marka & Bulut Durumu -->
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-claude-600 flex items-center justify-center text-white shadow-sm shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-white shadow-sm shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2.5">
-                        <h1 class="font-semibold text-slate-900 text-base sm:text-lg tracking-tight truncate">
+                        <h1 class="font-semibold text-slate-900 dark:text-white text-base sm:text-lg tracking-tight truncate">
                             Ekip Prompt & Proje Havuzu
                         </h1>
-                        <span id="db-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+                        <span id="db-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
                             <span id="db-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                            <span id="db-status-text">Bağlanıyor...</span>
+                            <span id="db-status-text" class="hidden sm:inline">Bağlanıyor...</span>
                         </span>
                     </div>
                 </div>
             </div>
 
-            <!-- Sağ: Kullanıcı Adı & Kilitle -->
+            <!-- Sağ: Kullanıcı Etiketi, Hızlı Tema, Ayarlar & Kilitle -->
             <div class="flex items-center gap-2 shrink-0">
-                <button onclick="changeDisplayName()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium transition" title="Görünen Adınızı Değiştirin">
-                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                <!-- Aktif Kullanıcı -->
+                <button onclick="openSettingsModal('team')" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100/70 dark:bg-slate-800/60 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium transition" title="Kullanıcı Adını Değiştir">
+                    <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                     <span id="current-user-label">Ekip Üyesi</span>
                 </button>
 
-                <button onclick="lockApp()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-600 hover:text-rose-600 text-xs font-medium transition" title="Ekranı Kilitle">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                <!-- Hızlı Karanlık / Aydınlık Mod Geçişi -->
+                <button onclick="quickToggleDarkMode()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition" title="Karanlık / Aydınlık Mod Değiştir">
+                    <!-- Güneş İkonu (Dark moddayken görünür) -->
+                    <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <!-- Ay İkonu (Light moddayken görünür) -->
+                    <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+
+                <!-- Ayarlar Butonu -->
+                <button onclick="openSettingsModal('appearance')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium transition" title="Site ve Tema Ayarları">
+                    <svg class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span>Ayarlar</span>
+                </button>
+
+                <!-- Ekranı Kilitle Butonu -->
+                <button onclick="lockApp()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-800/60 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:border-rose-200 dark:hover:border-rose-500/30 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 text-xs font-medium transition" title="Ekranı Kilitle">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                     <span class="hidden sm:inline">Kilitle</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- ANA İÇERİK -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 pb-28">
+    <!-- ===================================================================== -->
+    <!-- ANA ÇALIŞMA ALANI                                                     -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 pb-32">
 
         <!-- 1. YENİ PAYLAŞIM EKLEME PANELİ -->
-        <section class="bg-white border border-slate-200 rounded-2xl shadow-2xs overflow-hidden">
-            <button type="button" onclick="toggleCreatePanel()" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-7 h-7 rounded-lg bg-claude-50 text-claude-600 flex items-center justify-center">
+        <section class="bg-white dark:bg-[#131926] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden transition-colors">
+            <button type="button" onclick="toggleCreatePanel()" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-accent-soft text-accent flex items-center justify-center shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                     </div>
                     <div>
-                        <h2 class="text-sm font-semibold text-slate-900">Yeni Prompt, Kod veya Asset Paylaş</h2>
-                        <p class="text-xs text-slate-500">GPT çıktılarını, scriptleri veya proje dosyalarını tüm ekiple anında paylaşın.</p>
+                        <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Yeni Prompt, Kod veya Asset Paylaş</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">GPT çıktılarını, scriptleri veya proje dosyalarını tüm ekiple anında paylaşın.</p>
                     </div>
                 </div>
                 <svg id="create-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
             </button>
 
-            <div id="create-panel-body" class="px-5 pb-5 pt-1 border-t border-slate-100">
-                <form id="create-form" class="space-y-4 mt-3">
+            <div id="create-panel-body" class="px-5 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                <form id="create-form" class="space-y-4 mt-2">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="sm:col-span-2">
-                            <label class="block text-xs font-medium text-slate-700 mb-1">Başlık</label>
-                            <input type="text" id="item-title" required placeholder="Örn: Karakter Kontrol Kodu / GPT Mimari Özeti"
-                                class="w-full bg-slate-50 border border-slate-200 focus:border-claude-500 focus:bg-white rounded-xl px-3.5 py-2 text-sm text-slate-900 outline-none transition">
+                            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Başlık</label>
+                            <input type="text" id="item-title" required placeholder="Örn: Karakter Hareket Kodu / GPT Oyun Mimari Özeti"
+                                class="w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-700 focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none transition">
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-slate-700 mb-1">Kategori</label>
-                            <select id="item-category" class="w-full bg-slate-50 border border-slate-200 focus:border-claude-500 focus:bg-white rounded-xl px-3 py-2 text-sm text-slate-800 outline-none transition">
-                                <option value="Prompt">Prompt</option>
+                            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Kategori</label>
+                            <select id="item-category" class="w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-700 focus:border-accent rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200 outline-none transition">
+                                <option value="Prompt">GPT Prompt</option>
                                 <option value="Kod / Script">Kod / Script</option>
-                                <option value="Proje Bilgisi">Proje Bilgisi</option>
+                                <option value="Proje Bilgisi">Proje Bilgisi / Mimari</option>
                                 <option value="Asset / Dosya">Asset / Dosya</option>
                             </select>
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">İçerik (GPT Promptu, Kod Bloğu veya Açıklama)</label>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">İçerik (GPT Promptu, Kod Bloğu veya Proje Notu)</label>
                         <textarea id="item-content" rows="4" required placeholder="GPT'de yazdırdığınız promptu, proje kurallarını veya kod parçasını buraya yapıştırın..."
-                            class="w-full bg-slate-50 border border-slate-200 focus:border-claude-500 focus:bg-white rounded-xl p-3.5 font-mono text-xs sm:text-sm text-slate-800 outline-none transition leading-relaxed"></textarea>
+                            class="w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-700 focus:border-accent rounded-xl p-3.5 font-mono text-xs sm:text-sm text-slate-800 dark:text-slate-200 outline-none transition leading-relaxed"></textarea>
                     </div>
 
                     <!-- Dosya Ekleme ve Harici Link Alanı -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50/80 border border-slate-200/80 rounded-xl p-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50/80 dark:bg-[#0B0F17]/80 border border-slate-200/80 dark:border-slate-800 rounded-xl p-3.5">
                         <div>
-                            <label class="block text-xs font-medium text-slate-700 mb-1">
-                                Doğrudan Dosya Ekle <span class="text-slate-400 font-normal">(Maks. 2.5 MB — .gd, .png, .json, .zip, .pdf)</span>
+                            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                                Doğrudan Dosya Ekle <span class="text-slate-400 font-normal">(Maks. 2.5 MB — .gd, .png, .json, .zip)</span>
                             </label>
                             <div class="flex items-center gap-2">
-                                <label class="flex-1 cursor-pointer bg-white border border-slate-300 hover:border-slate-400 rounded-lg px-3 py-1.5 text-xs text-slate-700 font-medium truncate flex items-center gap-2 transition">
-                                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+                                <label class="flex-1 cursor-pointer bg-white dark:bg-[#131926] border border-slate-300 dark:border-slate-700 hover:border-accent rounded-lg px-3 py-2 text-xs text-slate-700 dark:text-slate-300 font-medium truncate flex items-center gap-2 transition">
+                                    <svg class="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
                                     <span id="file-label-text" class="truncate">Dosya seçilmedi...</span>
                                     <input type="file" id="item-file" class="hidden" onchange="handleFileSelect(event)">
                                 </label>
-                                <button type="button" id="btn-clear-file" onclick="clearSelectedFile()" class="hidden p-1.5 text-slate-400 hover:text-rose-600 rounded-lg" title="Dosyayı Kaldır">
+                                <button type="button" id="btn-clear-file" onclick="clearSelectedFile()" class="hidden p-1.5 text-slate-400 hover:text-rose-500 rounded-lg" title="Dosyayı Kaldır">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                                 </button>
                             </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-medium text-slate-700 mb-1">
+                            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                                 Harici Asset / Drive / GitHub Linki <span class="text-slate-400 font-normal">(Büyük dosyalar için)</span>
                             </label>
                             <input type="url" id="item-link" placeholder="https://drive.google.com/... veya GitHub linki"
-                                class="w-full bg-white border border-slate-300 focus:border-claude-500 rounded-lg px-3 py-1.5 text-xs text-slate-800 outline-none transition">
+                                class="w-full bg-white dark:bg-[#131926] border border-slate-300 dark:border-slate-700 focus:border-accent rounded-lg px-3 py-2 text-xs text-slate-800 dark:text-slate-200 outline-none transition">
                         </div>
                     </div>
 
                     <div class="flex items-center justify-end pt-1">
-                        <button type="submit" id="btn-publish" class="w-full sm:w-auto bg-claude-600 hover:bg-claude-700 text-white font-medium text-sm px-6 py-2.5 rounded-xl transition shadow-xs flex items-center justify-center gap-2">
+                        <button type="submit" id="btn-publish" class="w-full sm:w-auto bg-accent hover:bg-accent-hover text-white font-medium text-sm px-6 py-2.5 rounded-xl transition shadow-xs flex items-center justify-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                             <span>Ekiple Paylaş</span>
                         </button>
@@ -201,14 +246,14 @@
                 <div class="relative flex-1">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     <input type="text" id="search-input" oninput="renderItems()" placeholder="Başlık, içerik, kod veya yazar adına göre ara..."
-                        class="w-full bg-white border border-slate-200 focus:border-slate-400 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-800 outline-none transition shadow-2xs">
+                        class="w-full bg-white dark:bg-[#131926] border border-slate-200 dark:border-slate-800 focus:border-accent rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-800 dark:text-slate-100 outline-none transition">
                 </div>
 
                 <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="selectAllVisible(true)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+                    <button type="button" onclick="selectAllVisible(true)" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#131926] border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition">
                         Tümünü Seç
                     </button>
-                    <button type="button" onclick="selectAllVisible(false)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-600 transition">
+                    <button type="button" onclick="selectAllVisible(false)" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#131926] border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-400 transition">
                         Seçimi Temizle
                     </button>
                 </div>
@@ -217,13 +262,13 @@
             <!-- Kategori Hapları -->
             <div class="flex items-center justify-between flex-wrap gap-2">
                 <div id="category-pills" class="flex items-center gap-1.5 flex-wrap">
-                    <button type="button" data-cat="Tümü" onclick="setCategoryFilter('Tümü')" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-white transition">Tümü</button>
-                    <button type="button" data-cat="Prompt" onclick="setCategoryFilter('Prompt')" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">Prompt</button>
-                    <button type="button" data-cat="Kod / Script" onclick="setCategoryFilter('Kod / Script')" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">Kod / Script</button>
-                    <button type="button" data-cat="Proje Bilgisi" onclick="setCategoryFilter('Proje Bilgisi')" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">Proje Bilgisi</button>
-                    <button type="button" data-cat="Asset / Dosya" onclick="setCategoryFilter('Asset / Dosya')" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">Asset / Dosya</button>
+                    <button type="button" data-cat="Tümü" onclick="setCategoryFilter('Tümü')" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-accent text-white transition">Tümü</button>
+                    <button type="button" data-cat="Prompt" onclick="setCategoryFilter('Prompt')" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#131926] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition">GPT Prompt</button>
+                    <button type="button" data-cat="Kod / Script" onclick="setCategoryFilter('Kod / Script')" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#131926] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Kod / Script</button>
+                    <button type="button" data-cat="Proje Bilgisi" onclick="setCategoryFilter('Proje Bilgisi')" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#131926] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Proje Bilgisi</button>
+                    <button type="button" data-cat="Asset / Dosya" onclick="setCategoryFilter('Asset / Dosya')" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#131926] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Asset / Dosya</button>
                 </div>
-                <span id="total-count-label" class="text-xs text-slate-500">0 paylaşım</span>
+                <span id="total-count-label" class="text-xs text-slate-500 dark:text-slate-400">0 paylaşım</span>
             </div>
         </section>
 
@@ -234,23 +279,25 @@
 
     </main>
 
-    <!-- SABİT ALT CLAUDE AKTARIM ÇUBUĞU (En az 1 öğe seçildiğinde görünür) -->
-    <div id="claude-export-bar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg transform translate-y-full transition-transform duration-200">
+    <!-- ===================================================================== -->
+    <!-- SABİT ALT CLAUDE AKTARIM ÇUBUĞU                                        -->
+    <!-- ===================================================================== -->
+    <div id="claude-export-bar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#111622]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-2xl transform translate-y-full transition-transform duration-200">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
                 <div class="flex items-center gap-2">
-                    <span id="selected-badge-count" class="w-6 h-6 rounded-full bg-claude-600 text-white text-xs font-bold flex items-center justify-center">0</span>
-                    <span class="text-sm font-semibold text-slate-900">öğe Claude için seçildi</span>
+                    <span id="selected-badge-count" class="w-6 h-6 rounded-full bg-accent text-white text-xs font-bold flex items-center justify-center">0</span>
+                    <span class="text-sm font-semibold text-slate-900 dark:text-white">öğe Claude için seçildi</span>
                 </div>
-                <span id="selected-token-info" class="text-xs font-mono text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">0 karakter · ~0 token</span>
+                <span id="selected-token-info" class="text-xs font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md">0 karakter · ~0 token</span>
             </div>
 
             <div class="flex items-center gap-2.5 w-full sm:w-auto">
-                <button type="button" onclick="exportToClaude(false)" class="flex-1 sm:flex-initial bg-claude-600 hover:bg-claude-700 text-white font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl transition shadow-xs flex items-center justify-center gap-2">
+                <button type="button" onclick="exportToClaude(false)" class="flex-1 sm:flex-initial bg-accent hover:bg-accent-hover text-white font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl transition shadow-xs flex items-center justify-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
                     <span>Claude İçin Paketle ve Kopyala</span>
                 </button>
-                <button type="button" onclick="exportToClaude(true)" class="bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shrink-0">
+                <button type="button" onclick="exportToClaude(true)" class="bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-slate-700 transition flex items-center justify-center gap-1.5 shrink-0">
                     <span>Kopyala & Claude.ai Aç</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                 </button>
@@ -258,15 +305,192 @@
         </div>
     </div>
 
-    <!-- DÜZENLEME / ÜZERİNE EKLEME MODALI -->
-    <div id="edit-modal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
-        <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                <div>
-                    <h3 class="text-base font-semibold text-slate-900">Düzenle / Üzerine Not Ekle</h3>
-                    <p id="edit-modal-subtitle" class="text-xs text-slate-500 mt-0.5">Ekip arkadaşınızın paylaşımını güncelleyin veya altına ekleme yapın.</p>
+    <!-- ===================================================================== -->
+    <!-- KAPSAMLI AYARLAR MODALI (Tema, Renk, Ekip, Claude, Yedekleme)          -->
+    <!-- ===================================================================== -->
+    <div id="settings-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#131926] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Modal Başlık -->
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-accent-soft text-accent flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-semibold text-slate-900 dark:text-white">Sistem ve Görünüm Ayarları</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Tema, vurgu renkleri, ekip profili ve Claude aktarım tercihleri</p>
+                    </div>
                 </div>
-                <button onclick="closeEditModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+                <button onclick="closeSettingsModal()" class="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Sekme Çubuğu -->
+            <div class="px-6 pt-3 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2 overflow-x-auto shrink-0">
+                <button type="button" data-tab="appearance" onclick="switchSettingsTab('appearance')" class="settings-tab px-3.5 py-2 text-xs font-medium border-b-2 border-accent text-accent whitespace-nowrap transition">
+                    Görünüm & Tema
+                </button>
+                <button type="button" data-tab="team" onclick="switchSettingsTab('team')" class="settings-tab px-3.5 py-2 text-xs font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap transition">
+                    Ekip & Oturum
+                </button>
+                <button type="button" data-tab="claude" onclick="switchSettingsTab('claude')" class="settings-tab px-3.5 py-2 text-xs font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap transition">
+                    Claude Aktarımı
+                </button>
+                <button type="button" data-tab="data" onclick="switchSettingsTab('data')" class="settings-tab px-3.5 py-2 text-xs font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap transition">
+                    Veri & Yedekleme
+                </button>
+            </div>
+
+            <!-- Sekme İçerikleri -->
+            <div class="p-6 overflow-y-auto space-y-6 flex-1">
+
+                <!-- SEKME 1: GÖRÜNÜM & TEMA -->
+                <div id="tab-appearance" class="settings-panel space-y-5">
+                    <!-- Karanlık / Aydınlık Mod -->
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Tema Modu</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button type="button" id="btn-mode-dark" onclick="setThemeMode('dark')" class="flex items-center gap-3 p-3.5 rounded-xl border-2 border-accent bg-accent-soft text-left transition">
+                                <div class="w-9 h-9 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-semibold text-slate-900 dark:text-white">Karanlık Mod</div>
+                                    <div class="text-xs text-slate-500 dark:text-slate-400">Varsayılan · Göz yormaz</div>
+                                </div>
+                            </button>
+
+                            <button type="button" id="btn-mode-light" onclick="setThemeMode('light')" class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] text-left transition">
+                                <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-semibold text-slate-900 dark:text-white">Aydınlık Mod</div>
+                                    <div class="text-xs text-slate-500 dark:text-slate-400">Gündüz kullanımı için</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Vurgu Rengi Seçenekleri -->
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Vurgu Rengi Paleti</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="accent-color-grid">
+                            <!-- JS ile doldurulur -->
+                        </div>
+                    </div>
+
+                    <!-- Kod Yazı Boyutu & Kart Yoğunluğu -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Kod & Prompt Yazı Boyutu</label>
+                            <select id="setting-font-size" onchange="savePreferences()" class="w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-200 outline-none">
+                                <option value="text-xs">Küçük (Kompakt)</option>
+                                <option value="text-xs sm:text-sm" selected>Normal (Önerilen)</option>
+                                <option value="text-sm sm:text-base">Büyük (Okunaklı)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Kart Önizleme Satır Sınırı</label>
+                            <select id="setting-card-density" onchange="savePreferences()" class="w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-200 outline-none">
+                                <option value="line-clamp-4">Kompakt (4 Satır)</option>
+                                <option value="line-clamp-7" selected>Dengeli (7 Satır)</option>
+                                <option value="line-clamp-none">Tam Açık (Kısaltma Yok)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEKME 2: EKİP & OTURUM -->
+                <div id="tab-team" class="settings-panel hidden space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Görünen Adınız (Kartlarda Yazar Olarak Görünür)</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="setting-username" placeholder="Örn: Kerem" class="flex-1 bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-700 focus:border-accent rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none">
+                            <button type="button" onclick="updateUserNameFromSettings()" class="px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-medium transition">Kaydet</button>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="text-sm font-medium text-slate-900 dark:text-white">Bu Tarayıcıda Oturumu Hatırla</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Aktif edilirse sekme kapatılıp açılsa bile tekrar PIN sormaz.</div>
+                            </div>
+                            <input type="checkbox" id="setting-remember-session" onchange="savePreferences()" class="w-4 h-4 accent-checkbox rounded cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-800">
+                        <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Aktif Ekip Erişim Şifresi (PIN)</div>
+                        <div class="text-sm font-mono font-semibold text-slate-900 dark:text-white mt-1">31695231 <span class="text-xs font-sans font-normal text-slate-400">(Tüm ekip üyeleri için sabit)</span></div>
+                    </div>
+                </div>
+
+                <!-- SEKME 3: CLAUDE AKTARIM AYARLARI -->
+                <div id="tab-claude" class="settings-panel hidden space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Paketleme Formatı</label>
+                        <select id="setting-export-format" onchange="savePreferences()" class="w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-200 outline-none">
+                            <option value="xml" selected>XML Yapılandırılmış Bağlam (&lt;proje_baglami&gt; — Claude için en verimli)</option>
+                            <option value="markdown">Temiz Markdown Başlıkları (### Başlık)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Otomatik Ön Talimat (Claude'a Yapıştırılacak Üst Not)</label>
+                        <textarea id="setting-system-prefix" rows="3" onchange="savePreferences()" placeholder="Örn: Aşağıdaki proje dokümanlarını ve kod yapısını bağlam olarak kabul et. Sorularıma bu mimariye sadık kalarak yanıt ver:"
+                            class="w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-700 focus:border-accent rounded-xl p-3 text-xs text-slate-800 dark:text-slate-200 outline-none leading-relaxed"></textarea>
+                    </div>
+                </div>
+
+                <!-- SEKME 4: VERİ & YEDEKLEME -->
+                <div id="tab-data" class="settings-panel hidden space-y-4">
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="text-sm font-medium text-slate-900 dark:text-white">Firebase Realtime Database</div>
+                            <div id="settings-db-detail" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">first-one-b58a5-default-rtdb.europe-west1.firebasedatabase.app</div>
+                        </div>
+                        <span id="settings-db-pill" class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">Aktif</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button type="button" onclick="exportBackupJSON()" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B0F17] hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-800 dark:text-slate-200 transition">
+                            <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            <span>Tüm Verileri JSON Yedekle</span>
+                        </button>
+
+                        <label class="cursor-pointer flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B0F17] hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-800 dark:text-slate-200 transition">
+                            <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                            <span>JSON Yedeğinden Yükle</span>
+                            <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)">
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal Alt Kısım -->
+            <div class="px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0B0F17]/60 flex items-center justify-end shrink-0">
+                <button type="button" onclick="closeSettingsModal()" class="px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-medium transition">
+                    Tamam
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- DÜZENLEME / ÜZERİNE NOT EKLEME MODALI                                 -->
+    <!-- ===================================================================== -->
+    <div id="edit-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#131926] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-semibold text-slate-900 dark:text-white">Düzenle / Üzerine Not Ekle</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ekip arkadaşınızın paylaşımını güncelleyin veya altına imzalı ekleme yapın.</p>
+                </div>
+                <button onclick="closeEditModal()" class="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
@@ -275,69 +499,71 @@
                 <input type="hidden" id="edit-id">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="sm:col-span-2">
-                        <label class="block text-xs font-medium text-slate-700 mb-1">Başlık</label>
-                        <input type="text" id="edit-title" required class="w-full bg-slate-50 border border-slate-200 focus:border-claude-500 focus:bg-white rounded-xl px-3.5 py-2 text-sm text-slate-900 outline-none">
+                        <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Başlık</label>
+                        <input type="text" id="edit-title" required class="w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-700 focus:border-accent rounded-xl px-3.5 py-2 text-sm text-slate-900 dark:text-white outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">Kategori</label>
-                        <select id="edit-category" class="w-full bg-slate-50 border border-slate-200 focus:border-claude-500 focus:bg-white rounded-xl px-3 py-2 text-sm text-slate-800 outline-none">
-                            <option value="Prompt">Prompt</option>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Kategori</label>
+                        <select id="edit-category" class="w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-700 focus:border-accent rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-200 outline-none">
+                            <option value="Prompt">GPT Prompt</option>
                             <option value="Kod / Script">Kod / Script</option>
-                            <option value="Proje Bilgisi">Proje Bilgisi</option>
+                            <option value="Proje Bilgisi">Proje Bilgisi / Mimari</option>
                             <option value="Asset / Dosya">Asset / Dosya</option>
                         </select>
                     </div>
                 </div>
 
                 <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label class="text-xs font-medium text-slate-700">İçerik</label>
-                        <button type="button" onclick="appendNoteDivider()" class="text-xs font-medium text-claude-600 hover:text-claude-700 flex items-center gap-1">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-medium text-slate-700 dark:text-slate-300">İçerik</label>
+                        <button type="button" onclick="appendNoteDivider()" class="text-xs font-medium text-accent hover:underline flex items-center gap-1">
                             <span>+ Altına İmzalı Ek Not Satırı Ekle</span>
                         </button>
                     </div>
-                    <textarea id="edit-content" rows="8" required class="w-full bg-slate-50 border border-slate-200 focus:border-claude-500 focus:bg-white rounded-xl p-3.5 font-mono text-xs sm:text-sm text-slate-800 outline-none leading-relaxed"></textarea>
+                    <textarea id="edit-content" rows="8" required class="w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-700 focus:border-accent rounded-xl p-3.5 font-mono text-xs sm:text-sm text-slate-800 dark:text-slate-200 outline-none leading-relaxed"></textarea>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">Harici Asset Linki (Opsiyonel)</label>
-                    <input type="url" id="edit-link" placeholder="https://..." class="w-full bg-slate-50 border border-slate-200 focus:border-claude-500 focus:bg-white rounded-xl px-3.5 py-2 text-xs text-slate-800 outline-none">
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Harici Asset Linki (Opsiyonel)</label>
+                    <input type="url" id="edit-link" placeholder="https://..." class="w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-700 focus:border-accent rounded-xl px-3.5 py-2 text-xs text-slate-800 dark:text-slate-200 outline-none">
                 </div>
 
                 <div class="flex items-center justify-end gap-2.5 pt-2">
-                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Vazgeç</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-sm font-medium text-white">Güncellemeyi Kaydet</button>
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Vazgeç</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-sm font-medium text-white">Güncellemeyi Kaydet</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- SİLME ONAY MODALI (alert/confirm yerine özel modal) -->
-    <div id="delete-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
-        <div class="bg-white border border-slate-200 rounded-2xl max-w-sm w-full p-6 shadow-xl">
-            <h3 class="text-base font-semibold text-slate-900 mb-1.5">Paylaşımı Sil</h3>
-            <p class="text-xs text-slate-500 leading-relaxed mb-5">
+    <!-- ===================================================================== -->
+    <!-- SİLME ONAY MODALI                                                     -->
+    <!-- ===================================================================== -->
+    <div id="delete-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#131926] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <h3 class="text-base font-semibold text-slate-900 dark:text-white mb-1.5">Paylaşımı Sil</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-5">
                 Bu kayıt tüm ekip arkadaşlarının ekranından kalıcı olarak silinecek. Devam etmek istiyor musunuz?
             </p>
             <div class="flex items-center justify-end gap-2">
-                <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50">İptal</button>
+                <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">İptal</button>
                 <button type="button" id="confirm-delete-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-medium text-white">Evet, Sil</button>
             </div>
         </div>
     </div>
 
-    <!-- FIREBASE v10 MODULAR SDK VE UYGULAMA MANTIĞI -->
+    <!-- ===================================================================== -->
+    <!-- FIREBASE v10 SDK VE UYGULAMA MANTIĞI                                  -->
+    <!-- ===================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
         import { getDatabase, ref, push, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-        // =====================================================================
-        // 1. SABİT EKİP AYARLARI VE FIREBASE YAPILANDIRMASI
-        // =====================================================================
+        // 1. SABİT EKİP PIN VE FIREBASE AYARLARI
         const TEAM_PIN = "31695231";
 
         const firebaseConfig = {
-            apiKey: "AIzaSyAWed4B2isUUM1I8IojSGrbpbM4khJJFVY",
+            apiKey: "AIzaSyAwed4B2isUUM1I8IojSGrbpbM4khJJFVY",
             authDomain: "first-one-b58a5.firebaseapp.com",
             databaseURL: "https://first-one-b58a5-default-rtdb.europe-west1.firebasedatabase.app",
             projectId: "first-one-b58a5",
@@ -347,13 +573,33 @@
             measurementId: "G-DZTJM3Z8LJ"
         };
 
+        const ACCENT_PALETTES = [
+            { id: 'claude', name: 'Claude Turuncu', hex: '#d97757', hover: '#c66140', soft: 'rgba(217,119,87,0.14)', border: 'rgba(217,119,87,0.35)', text: '#f09575' },
+            { id: 'indigo', name: 'İndigo Mor', hex: '#6366f1', hover: '#4f46e5', soft: 'rgba(99,102,241,0.15)', border: 'rgba(99,102,241,0.35)', text: '#818cf8' },
+            { id: 'emerald', name: 'Zümrüt Yeşili', hex: '#10b981', hover: '#059669', soft: 'rgba(16,185,129,0.14)', border: 'rgba(16,185,129,0.35)', text: '#34d399' },
+            { id: 'ocean', name: 'Okyanus Mavisi', hex: '#0ea5e9', hover: '#0284c7', soft: 'rgba(14,165,233,0.14)', border: 'rgba(14,165,233,0.35)', text: '#38bdf8' },
+            { id: 'rose', name: 'Kızıl Gül', hex: '#f43f5e', hover: '#e11d48', soft: 'rgba(244,63,94,0.14)', border: 'rgba(244,63,94,0.35)', text: '#fb7185' }
+        ];
+
         const STORAGE_KEYS = {
-            UNLOCKED: 'ekip_havuz_unlocked_v1',
-            USER_NAME: 'ekip_havuz_username_v1',
-            LOCAL_FALLBACK: 'ekip_havuz_local_items_v1'
+            UNLOCKED: 'ekip_havuz_unlocked_v2',
+            USER_NAME: 'ekip_havuz_username_v2',
+            PREFS: 'ekip_havuz_prefs_v2',
+            LOCAL_FALLBACK: 'ekip_havuz_local_items_v2'
         };
 
-        // Durum değişkenleri
+        // Varsayılan Tercihler (Karanlık Mod Aktif)
+        let prefs = {
+            themeMode: 'dark',
+            accentId: 'claude',
+            fontSize: 'text-xs sm:text-sm',
+            cardDensity: 'line-clamp-7',
+            rememberSession: false,
+            exportFormat: 'xml',
+            systemPrefix: 'Aşağıdaki proje dokümanlarını, promptları ve kod yapısını bağlam olarak kabul et. Bundan sonraki sorularıma bu mimariye göre yanıt ver:'
+        };
+
+        // Durum Değişkenleri
         let db = null;
         let itemsRef = null;
         let isFirebaseLive = false;
@@ -361,11 +607,152 @@
         let selectedIds = new Set();
         let expandedIds = new Set();
         let activeCategory = 'Tümü';
-        let pendingAttachment = null; // { name, size, type, dataUrl }
+        let pendingAttachment = null;
         let pendingDeleteId = null;
 
         // =====================================================================
-        // 2. KİLİT EKRANI VE KULLANICI ADI YÖNETİMİ
+        // 2. TEMA, RENK PALETİ VE AYARLAR YÖNETİMİ
+        // =====================================================================
+        function loadPreferences() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.PREFS));
+                if (saved) prefs = { ...prefs, ...saved };
+            } catch (_) {}
+            applyPreferences();
+        }
+
+        function applyPreferences() {
+            // Karanlık / Aydınlık Mod
+            const htmlEl = document.documentElement;
+            if (prefs.themeMode === 'dark') {
+                htmlEl.classList.add('dark');
+            } else {
+                htmlEl.classList.remove('dark');
+            }
+
+            // Vurgu Rengi Değişkenleri
+            const palette = ACCENT_PALETTES.find(p => p.id === prefs.accentId) || ACCENT_PALETTES[0];
+            htmlEl.style.setProperty('--accent', palette.hex);
+            htmlEl.style.setProperty('--accent-hover', palette.hover);
+            htmlEl.style.setProperty('--accent-soft', palette.soft);
+            htmlEl.style.setProperty('--accent-border', palette.border);
+            htmlEl.style.setProperty('--accent-text', prefs.themeMode === 'dark' ? palette.text : palette.hover);
+
+            // Ayarlar Modalındaki Form Değerlerini Güncelle
+            const darkBtn = document.getElementById('btn-mode-dark');
+            const lightBtn = document.getElementById('btn-mode-light');
+            if (darkBtn && lightBtn) {
+                darkBtn.className = prefs.themeMode === 'dark'
+                    ? 'flex items-center gap-3 p-3.5 rounded-xl border-2 border-accent bg-accent-soft text-left transition'
+                    : 'flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] text-left transition';
+                lightBtn.className = prefs.themeMode === 'light'
+                    ? 'flex items-center gap-3 p-3.5 rounded-xl border-2 border-accent bg-accent-soft text-left transition'
+                    : 'flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] text-left transition';
+            }
+
+            document.getElementById('setting-font-size').value = prefs.fontSize;
+            document.getElementById('setting-card-density').value = prefs.cardDensity;
+            document.getElementById('setting-remember-session').checked = !!prefs.rememberSession;
+            document.getElementById('setting-export-format').value = prefs.exportFormat;
+            document.getElementById('setting-system-prefix').value = prefs.systemPrefix;
+
+            renderAccentSwatches();
+            if (allItems.length > 0) renderItems();
+        }
+
+        function renderAccentSwatches() {
+            const grid = document.getElementById('accent-color-grid');
+            if (!grid) return;
+            grid.innerHTML = ACCENT_PALETTES.map(p => {
+                const active = p.id === prefs.accentId;
+                return `
+                    <button type="button" onclick="setAccentPalette('${p.id}')"
+                        class="flex items-center gap-2 p-2.5 rounded-xl border ${active ? 'border-accent bg-accent-soft' : 'border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#0B0F17]'} transition text-left">
+                        <span class="w-4 h-4 rounded-full shrink-0 shadow-xs" style="background-color: ${p.hex}"></span>
+                        <span class="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">${p.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.setThemeMode = (mode) => {
+            prefs.themeMode = mode;
+            persistPrefs();
+            applyPreferences();
+        };
+
+        window.quickToggleDarkMode = () => {
+            setThemeMode(prefs.themeMode === 'dark' ? 'light' : 'dark');
+            showToast(prefs.themeMode === 'dark' ? 'Karanlık mod aktif.' : 'Aydınlık mod aktif.', 'info');
+        };
+
+        window.setAccentPalette = (id) => {
+            prefs.accentId = id;
+            persistPrefs();
+            applyPreferences();
+        };
+
+        window.savePreferences = () => {
+            prefs.fontSize = document.getElementById('setting-font-size').value;
+            prefs.cardDensity = document.getElementById('setting-card-density').value;
+            prefs.rememberSession = document.getElementById('setting-remember-session').checked;
+            prefs.exportFormat = document.getElementById('setting-export-format').value;
+            prefs.systemPrefix = document.getElementById('setting-system-prefix').value;
+
+            if (prefs.rememberSession) {
+                localStorage.setItem(STORAGE_KEYS.UNLOCKED, TEAM_PIN);
+            } else {
+                localStorage.removeItem(STORAGE_KEYS.UNLOCKED);
+            }
+
+            persistPrefs();
+            applyPreferences();
+            showToast('Ayarlar kaydedildi.', 'success');
+        };
+
+        function persistPrefs() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify(prefs));
+            } catch (_) {}
+        }
+
+        window.openSettingsModal = (tab = 'appearance') => {
+            document.getElementById('setting-username').value = getCurrentUser();
+            switchSettingsTab(tab);
+            document.getElementById('settings-modal').classList.remove('hidden');
+        };
+
+        window.closeSettingsModal = () => {
+            document.getElementById('settings-modal').classList.add('hidden');
+        };
+
+        window.switchSettingsTab = (tabName) => {
+            document.querySelectorAll('.settings-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.settings-tab').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'settings-tab px-3.5 py-2 text-xs font-medium border-b-2 border-accent text-accent whitespace-nowrap transition';
+                } else {
+                    btn.className = 'settings-tab px-3.5 py-2 text-xs font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap transition';
+                }
+            });
+        };
+
+        window.updateUserNameFromSettings = () => {
+            const val = document.getElementById('setting-username').value.trim();
+            if (!val) {
+                showToast('Ad alanı boş bırakılamaz.', 'error');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEYS.USER_NAME, val);
+            document.getElementById('current-user-label').textContent = val;
+            document.getElementById('unlock-name-input').value = val;
+            showToast(`Görünen adınız "${val}" olarak güncellendi.`, 'success');
+        };
+
+        // =====================================================================
+        // 3. EKİP KİLİT EKRANI VE OTURUM KONTROLÜ
         // =====================================================================
         function initAuth() {
             const savedName = localStorage.getItem(STORAGE_KEYS.USER_NAME) || '';
@@ -374,8 +761,10 @@
                 document.getElementById('current-user-label').textContent = savedName;
             }
 
-            const isUnlocked = sessionStorage.getItem(STORAGE_KEYS.UNLOCKED) === TEAM_PIN;
-            if (isUnlocked && savedName) {
+            const unlockedSession = sessionStorage.getItem(STORAGE_KEYS.UNLOCKED) === TEAM_PIN;
+            const unlockedPersistent = prefs.rememberSession && localStorage.getItem(STORAGE_KEYS.UNLOCKED) === TEAM_PIN;
+
+            if ((unlockedSession || unlockedPersistent) && savedName) {
                 document.getElementById('lock-screen').classList.add('hidden');
             }
         }
@@ -386,36 +775,39 @@
             const pinVal = document.getElementById('unlock-pin-input').value.trim();
 
             if (!nameVal) {
-                showToast('Lütfen adınızı veya takma adınızı girin.', 'error');
+                showToast('Lütfen adınızı girin.', 'error');
                 return;
             }
             if (pinVal !== TEAM_PIN) {
+                const card = document.getElementById('lock-card');
+                card.classList.remove('animate-shake');
+                void card.offsetWidth;
+                card.classList.add('animate-shake');
                 showToast('Hatalı ekip PIN şifresi!', 'error');
                 return;
             }
 
             localStorage.setItem(STORAGE_KEYS.USER_NAME, nameVal);
             sessionStorage.setItem(STORAGE_KEYS.UNLOCKED, TEAM_PIN);
+            if (prefs.rememberSession) {
+                localStorage.setItem(STORAGE_KEYS.UNLOCKED, TEAM_PIN);
+            }
+
             document.getElementById('current-user-label').textContent = nameVal;
             document.getElementById('unlock-pin-input').value = '';
             document.getElementById('lock-screen').classList.add('hidden');
             showToast(`Hoş geldin, ${nameVal}!`, 'success');
         });
 
-        window.togglePinVisibility = () => {
-            const input = document.getElementById('unlock-pin-input');
+        window.togglePinVisibility = (inputId) => {
+            const input = document.getElementById(inputId);
             input.type = input.type === 'password' ? 'text' : 'password';
         };
 
         window.lockApp = () => {
             sessionStorage.removeItem(STORAGE_KEYS.UNLOCKED);
+            localStorage.removeItem(STORAGE_KEYS.UNLOCKED);
             document.getElementById('lock-screen').classList.remove('hidden');
-        };
-
-        window.changeDisplayName = () => {
-            sessionStorage.removeItem(STORAGE_KEYS.UNLOCKED);
-            document.getElementById('lock-screen').classList.remove('hidden');
-            document.getElementById('unlock-name-input').focus();
         };
 
         function getCurrentUser() {
@@ -423,7 +815,7 @@
         }
 
         // =====================================================================
-        // 3. FIREBASE REALTIME DATABASE CANLI SENKRONİZASYON
+        // 4. FIREBASE REALTIME DATABASE CANLI SENKRONİZASYON
         // =====================================================================
         function initFirebase() {
             try {
@@ -445,7 +837,6 @@
                         })).sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
                     }
 
-                    // Yerel yedek önbelleği güncelle
                     try {
                         localStorage.setItem(STORAGE_KEYS.LOCAL_FALLBACK, JSON.stringify(allItems));
                     } catch (_) {}
@@ -469,15 +860,24 @@
             const badge = document.getElementById('db-status-badge');
             const dot = document.getElementById('db-status-dot');
             const text = document.getElementById('db-status-text');
+            const settingsPill = document.getElementById('settings-db-pill');
 
             if (live) {
-                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 shrink-0';
                 dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-                text.textContent = 'Firebase Bulut Bağlı (Canlı)';
+                text.textContent = 'Bulut Bağlı';
+                if (settingsPill) {
+                    settingsPill.textContent = 'Canlı Bağlı';
+                    settingsPill.className = 'px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20';
+                }
             } else {
-                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 shrink-0';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 shrink-0';
                 dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
-                text.textContent = 'Çevrimdışı Önbellek';
+                text.textContent = 'Yerel Önbellek';
+                if (settingsPill) {
+                    settingsPill.textContent = 'Çevrimdışı';
+                    settingsPill.className = 'px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-500 border border-amber-500/20';
+                }
             }
         }
 
@@ -492,7 +892,7 @@
         }
 
         // =====================================================================
-        // 4. DOSYA / ASSET EKLEME VE YENİ PAYLAŞIM OLUŞTURMA
+        // 5. YENİ PAYLAŞIM VE DOSYA EKLEME
         // =====================================================================
         window.toggleCreatePanel = () => {
             const body = document.getElementById('create-panel-body');
@@ -505,9 +905,9 @@
             const file = event.target.files[0];
             if (!file) return;
 
-            const maxBytes = 2.5 * 1024 * 1024; // 2.5 MB limit (RTDB güvenli boyutu)
+            const maxBytes = 2.5 * 1024 * 1024;
             if (file.size > maxBytes) {
-                showToast('Dosya 2.5 MB sınırını aşıyor. Lütfen Drive/GitHub link alanını kullanın.', 'error');
+                showToast('Dosya 2.5 MB sınırını aşıyor. Büyük dosyalar için Drive/GitHub link alanını kullanın.', 'error');
                 event.target.value = '';
                 return;
             }
@@ -523,9 +923,7 @@
                 document.getElementById('file-label-text').textContent = `${file.name} (${formatBytes(file.size)})`;
                 document.getElementById('btn-clear-file').classList.remove('hidden');
             };
-            reader.onerror = () => {
-                showToast('Dosya okunurken hata oluştu.', 'error');
-            };
+            reader.onerror = () => showToast('Dosya okunamadı.', 'error');
             reader.readAsDataURL(file);
         };
 
@@ -578,30 +976,29 @@
                 clearSelectedFile();
                 showToast('Paylaşım tüm ekiple senkronize edildi!', 'success');
             } catch (err) {
-                console.error(err);
-                showToast('Paylaşılırken hata oluştu: ' + err.message, 'error');
+                showToast('Paylaşım hatası: ' + err.message, 'error');
             } finally {
                 btn.disabled = false;
             }
         });
 
         // =====================================================================
-        // 5. KARTLARI LİSTELEME, FİLTRELEME VE SEÇİM
+        // 6. KARTLARI LİSTELEME VE FİLTRELEME
         // =====================================================================
-        const CATEGORY_STYLES = {
-            'Prompt': 'bg-amber-50 text-amber-700 border-amber-200',
-            'Kod / Script': 'bg-sky-50 text-sky-700 border-sky-200',
-            'Proje Bilgisi': 'bg-purple-50 text-purple-700 border-purple-200',
-            'Asset / Dosya': 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        const CATEGORY_BADGES = {
+            'Prompt': 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25',
+            'Kod / Script': 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/25',
+            'Proje Bilgisi': 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25',
+            'Asset / Dosya': 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
         };
 
         window.setCategoryFilter = (cat) => {
             activeCategory = cat;
             document.querySelectorAll('.cat-pill').forEach(btn => {
                 if (btn.dataset.cat === cat) {
-                    btn.className = 'cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-white transition';
+                    btn.className = 'cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-accent text-white transition';
                 } else {
-                    btn.className = 'cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition';
+                    btn.className = 'cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#131926] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition';
                 }
             });
             renderItems();
@@ -627,8 +1024,8 @@
 
             if (filtered.length === 0) {
                 feed.innerHTML = `
-                    <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center">
-                        <p class="text-sm font-medium text-slate-700">Henüz eşleşen bir paylaşım yok.</p>
+                    <div class="bg-white dark:bg-[#131926] border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl p-10 text-center">
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-300">Henüz eşleşen bir paylaşım yok.</p>
                         <p class="text-xs text-slate-400 mt-1">Yukarıdaki formdan yeni bir GPT promptu, kod veya asset ekleyerek ekibinizle paylaşın.</p>
                     </div>
                 `;
@@ -636,44 +1033,46 @@
                 return;
             }
 
+            const clampClass = prefs.cardDensity === 'line-clamp-none' ? '' : prefs.cardDensity;
+
             feed.innerHTML = filtered.map(item => {
                 const isSelected = selectedIds.has(item.id);
                 const isExpanded = expandedIds.has(item.id);
-                const badgeClass = CATEGORY_STYLES[item.category] || 'bg-slate-100 text-slate-700 border-slate-200';
-                const isLong = (item.content || '').length > 380 || (item.content || '').split('\n').length > 7;
+                const badgeClass = CATEGORY_BADGES[item.category] || 'bg-slate-500/10 text-slate-500 border-slate-500/20';
+                const isLong = prefs.cardDensity !== 'line-clamp-none' && ((item.content || '').length > 350 || (item.content || '').split('\n').length > 6);
                 const wasEdited = item.updatedBy && item.updatedAt && item.updatedAt !== item.createdAt;
 
                 return `
-                    <article class="bg-white border ${isSelected ? 'border-claude-500 ring-2 ring-claude-500/15' : 'border-slate-200 hover:border-slate-300'} rounded-2xl p-5 shadow-2xs transition">
+                    <article class="bg-white dark:bg-[#131926] border ${isSelected ? 'border-accent ring-2 ring-accent' : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'} rounded-2xl p-5 shadow-xs transition">
                         <!-- Üst Meta Bilgisi -->
                         <div class="flex items-start justify-between gap-3 mb-3">
                             <div class="flex items-start gap-3 min-w-0">
                                 <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSelectItem('${item.id}')"
-                                    class="mt-1 w-4 h-4 rounded border-slate-300 accent-[#c66140] cursor-pointer shrink-0">
+                                    class="mt-1 w-4 h-4 rounded border-slate-300 dark:border-slate-600 accent-checkbox cursor-pointer shrink-0">
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-2 flex-wrap mb-1">
                                         <span class="px-2 py-0.5 rounded-md text-[11px] font-medium border ${badgeClass}">
                                             ${escapeHTML(item.category || 'Genel')}
                                         </span>
-                                        <h3 class="text-sm sm:text-base font-semibold text-slate-900 leading-snug">
+                                        <h3 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white leading-snug">
                                             ${escapeHTML(item.title)}
                                         </h3>
                                     </div>
-                                    <div class="flex items-center gap-2 flex-wrap text-[11px] text-slate-500">
-                                        <span>Paylaşan: <strong class="font-medium text-slate-700">${escapeHTML(item.createdBy || 'Ekip Üyesi')}</strong></span>
+                                    <div class="flex items-center gap-2 flex-wrap text-[11px] text-slate-500 dark:text-slate-400">
+                                        <span>Paylaşan: <strong class="font-medium text-slate-700 dark:text-slate-200">${escapeHTML(item.createdBy || 'Ekip Üyesi')}</strong></span>
                                         <span>•</span>
                                         <span>${formatDate(item.createdAt)}</span>
-                                        ${wasEdited ? `<span>•</span><span class="text-claude-700">Son düzenleyen: <strong>${escapeHTML(item.updatedBy)}</strong> (${formatDate(item.updatedAt)})</span>` : ''}
+                                        ${wasEdited ? `<span>•</span><span class="text-accent">Son düzenleyen: <strong>${escapeHTML(item.updatedBy)}</strong> (${formatDate(item.updatedAt)})</span>` : ''}
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <!-- İçerik Önizleme -->
-                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 mb-3">
-                            <pre class="font-mono text-xs text-slate-700 whitespace-pre-wrap break-words leading-relaxed ${!isExpanded && isLong ? 'line-clamp-6' : ''}">${escapeHTML(item.content)}</pre>
+                        <div class="bg-slate-50 dark:bg-[#0B0F17] border border-slate-200/80 dark:border-slate-800/90 rounded-xl p-3.5 mb-3">
+                            <pre class="font-mono ${prefs.fontSize} text-slate-700 dark:text-slate-300 whitespace-pre-wrap break-words leading-relaxed ${!isExpanded && isLong ? clampClass : ''}">${escapeHTML(item.content)}</pre>
                             ${isLong ? `
-                                <button type="button" onclick="toggleExpand('${item.id}')" class="mt-2 text-xs font-medium text-claude-600 hover:text-claude-700">
+                                <button type="button" onclick="toggleExpand('${item.id}')" class="mt-2 text-xs font-medium text-accent hover:underline">
                                     ${isExpanded ? 'Daralt ▲' : 'Tamamını Göster ▼'}
                                 </button>
                             ` : ''}
@@ -684,14 +1083,14 @@
                             <div class="flex items-center gap-2.5 flex-wrap mb-3">
                                 ${item.attachment ? `
                                     <a href="${item.attachment.dataUrl}" download="${escapeHTML(item.attachment.name)}"
-                                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-medium transition">
+                                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 text-xs font-medium transition">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                                         <span>Dosyayı İndir: ${escapeHTML(item.attachment.name)} (${formatBytes(item.attachment.size)})</span>
                                     </a>
                                 ` : ''}
                                 ${item.link ? `
                                     <a href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer"
-                                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-medium transition">
+                                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-400 border border-sky-500/25 text-xs font-medium transition">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                                         <span>Asset Linkini Aç</span>
                                     </a>
@@ -700,28 +1099,28 @@
                         ` : ''}
 
                         <!-- Alt Aksiyon Butonları -->
-                        <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 gap-2 flex-wrap">
+                        <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 dark:border-slate-800/80 gap-2 flex-wrap">
                             <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                                 <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSelectItem('${item.id}')"
-                                    class="w-3.5 h-3.5 rounded border-slate-300 accent-[#c66140] cursor-pointer">
-                                <span class="text-xs font-medium ${isSelected ? 'text-claude-600' : 'text-slate-500'}">Claude Paketine Dahil</span>
+                                    class="w-3.5 h-3.5 rounded border-slate-300 dark:border-slate-600 accent-checkbox cursor-pointer">
+                                <span class="text-xs font-medium ${isSelected ? 'text-accent' : 'text-slate-500 dark:text-slate-400'}">Claude Paketine Dahil</span>
                             </label>
 
                             <div class="flex items-center gap-1.5">
                                 <button type="button" onclick="openEditModal('${item.id}')"
-                                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium transition">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                     <span>Düzenle / Üzerine Ekle</span>
                                 </button>
 
                                 <button type="button" onclick="copySingleItem('${item.id}')"
-                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium transition">
+                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                                     <span>Tek Kopyala</span>
                                 </button>
 
                                 <button type="button" onclick="requestDeleteItem('${item.id}')"
-                                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Sil">
+                                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition" title="Sil">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                 </button>
                             </div>
@@ -734,17 +1133,13 @@
         };
 
         window.toggleSelectItem = (id) => {
-            if (selectedIds.has(id)) {
-                selectedIds.delete(id);
-            } else {
-                selectedIds.add(id);
-            }
+            if (selectedIds.has(id)) selectedIds.delete(id);
+            else selectedIds.add(id);
             renderItems();
         };
 
         window.selectAllVisible = (state) => {
-            const visible = getFilteredItems();
-            visible.forEach(item => {
+            getFilteredItems().forEach(item => {
                 if (state) selectedIds.add(item.id);
                 else selectedIds.delete(item.id);
             });
@@ -758,7 +1153,7 @@
         };
 
         // =====================================================================
-        // 6. DÜZENLEME / ÜZERİNE EKLEME VE SİLME
+        // 7. DÜZENLEME / ÜZERİNE EKLEME VE SİLME
         // =====================================================================
         window.openEditModal = (id) => {
             const item = allItems.find(i => i.id === id);
@@ -788,16 +1183,11 @@
         document.getElementById('edit-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const id = document.getElementById('edit-id').value;
-            const title = document.getElementById('edit-title').value.trim();
-            const category = document.getElementById('edit-category').value;
-            const content = document.getElementById('edit-content').value.trim();
-            const link = document.getElementById('edit-link').value.trim();
-
             const updates = {
-                title,
-                category,
-                content,
-                link,
+                title: document.getElementById('edit-title').value.trim(),
+                category: document.getElementById('edit-category').value,
+                content: document.getElementById('edit-content').value.trim(),
+                link: document.getElementById('edit-link').value.trim(),
                 updatedBy: getCurrentUser(),
                 updatedAt: Date.now()
             };
@@ -846,31 +1236,42 @@
                 }
                 showToast('Kayıt silindi.', 'info');
             } catch (err) {
-                showToast('Silinirken hata oluştu: ' + err.message, 'error');
+                showToast('Silme hatası: ' + err.message, 'error');
             }
         });
 
         // =====================================================================
-        // 7. CLAUDE PAKETLEME VE PANO KOPYALAMA
+        // 8. CLAUDE PAKETLEME & JSON YEDEKLEME
         // =====================================================================
         function buildClaudePackage() {
             const selected = allItems.filter(item => selectedIds.has(item.id));
             if (selected.length === 0) return '';
 
-            const lines = ['<proje_baglami>'];
-            selected.forEach(item => {
-                lines.push(`  <dokuman baslik="${escapeXML(item.title)}" kategori="${escapeXML(item.category)}" yazar="${escapeXML(item.createdBy || 'Ekip')}">`);
-                lines.push(item.content);
-                if (item.link) {
-                    lines.push(`    [Harici Asset Linki: ${item.link}]`);
-                }
-                if (item.attachment) {
-                    lines.push(`    [Ekli Dosya: ${item.attachment.name}]`);
-                }
-                lines.push('  </dokuman>');
-            });
-            lines.push('</proje_baglami>');
-            return lines.join('\n');
+            const prefix = (prefs.systemPrefix || '').trim();
+            const out = [];
+            if (prefix) out.push(prefix, '');
+
+            if (prefs.exportFormat === 'markdown') {
+                selected.forEach(item => {
+                    out.push(`### [${item.category}] ${item.title} (Paylaşan: ${item.createdBy || 'Ekip'})`);
+                    out.push(item.content);
+                    if (item.link) out.push(`- Asset Linki: ${item.link}`);
+                    if (item.attachment) out.push(`- Ekli Dosya: ${item.attachment.name}`);
+                    out.push('');
+                });
+            } else {
+                out.push('<proje_baglami>');
+                selected.forEach(item => {
+                    out.push(`  <dokuman baslik="${escapeXML(item.title)}" kategori="${escapeXML(item.category)}" yazar="${escapeXML(item.createdBy || 'Ekip')}">`);
+                    out.push(item.content);
+                    if (item.link) out.push(`    [Harici Asset Linki: ${item.link}]`);
+                    if (item.attachment) out.push(`    [Ekli Dosya: ${item.attachment.name}]`);
+                    out.push('  </dokuman>');
+                });
+                out.push('</proje_baglami>');
+            }
+
+            return out.join('\n');
         }
 
         function updateExportBar() {
@@ -900,7 +1301,7 @@
                 showToast('Claude paketi kopyalandı! Yeni sekmede yapıştırabilirsiniz (Ctrl+V).', 'success');
                 window.open('https://claude.ai/new', '_blank', 'noopener,noreferrer');
             } else {
-                showToast('Seçili bilgiler Claude XML formatında panoya kopyalandı!', 'success');
+                showToast('Seçili bilgiler Claude formatında panoya kopyalandı!', 'success');
             }
         };
 
@@ -911,8 +1312,62 @@
             showToast(`"${item.title}" içeriği kopyalandı.`, 'success');
         };
 
+        window.exportBackupJSON = () => {
+            const blob = new Blob([JSON.stringify(allItems, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ekip_prompt_yedek_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON yedeği indirildi.', 'success');
+        };
+
+        window.importBackupJSON = (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    if (!Array.isArray(parsed)) throw new Error('Geçersiz yedek formatı.');
+
+                    for (const item of parsed) {
+                        const cleanItem = {
+                            title: item.title || 'İsimsiz Kayıt',
+                            category: item.category || 'Prompt',
+                            content: item.content || '',
+                            link: item.link || '',
+                            attachment: item.attachment || null,
+                            createdBy: item.createdBy || getCurrentUser(),
+                            createdAt: item.createdAt || Date.now(),
+                            updatedBy: getCurrentUser(),
+                            updatedAt: Date.now()
+                        };
+                        if (isFirebaseLive && itemsRef) {
+                            await set(push(itemsRef), cleanItem);
+                        } else {
+                            cleanItem.id = 'imp_' + Date.now() + Math.random().toString(36).slice(2, 6);
+                            allItems.unshift(cleanItem);
+                        }
+                    }
+
+                    if (!isFirebaseLive) {
+                        localStorage.setItem(STORAGE_KEYS.LOCAL_FALLBACK, JSON.stringify(allItems));
+                        renderItems();
+                    }
+                    showToast(`${parsed.length} kayıt başarıyla içe aktarıldı!`, 'success');
+                } catch (err) {
+                    showToast('Yedek yükleme hatası: ' + err.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        };
+
         // =====================================================================
-        // 8. YARDIMCI FONKSİYONLAR
+        // 9. YARDIMCI FONKSİYONLAR
         // =====================================================================
         function copyText(text) {
             const el = document.createElement('textarea');
@@ -929,9 +1384,9 @@
             const container = document.getElementById('toast-container');
             const div = document.createElement('div');
             const colors = {
-                success: 'bg-slate-900 text-white border-emerald-500/40',
+                success: 'bg-slate-900 dark:bg-slate-800 text-white border-emerald-500/40',
                 error: 'bg-rose-600 text-white border-rose-500',
-                info: 'bg-slate-800 text-white border-slate-700'
+                info: 'bg-slate-800 dark:bg-slate-800 text-white border-slate-700'
             };
             div.className = `pointer-events-auto border ${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs font-medium transition-all duration-300`;
             div.textContent = msg;
@@ -978,7 +1433,8 @@
                 .replace(/>/g, '&gt;');
         }
 
-        // Başlat
+        // Başlatma Sırası
+        loadPreferences();
         initAuth();
         initFirebase();
     </script>
